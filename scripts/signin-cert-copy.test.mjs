@@ -10,8 +10,10 @@ import { fileURLToPath } from 'node:url'
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'server', 'signin-cert-copy.sh')
 const run = (src, dest) => spawnSync('sh', [SCRIPT, src, dest], { encoding: 'utf8' })
+// macOS has BSD dd, without iflag=nofollow.
+const hasGnuDd = spawnSync('dd', ['if=/dev/null', 'of=/dev/null', 'iflag=nofollow'], { stdio: 'ignore' }).status === 0
 
-test('copies the certificate file: same bytes, 0640, no temp file left', () => {
+test('copies the certificate file: same bytes, 0640, no temp file left', { skip: !hasGnuDd && 'no GNU dd' }, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'td-certcopy-'))
   try {
     const src = path.join(dir, 'signin.example.com')

@@ -251,7 +251,7 @@ case "$cmd" in
       rc=0
     fi
     [ "$rc" = 0 ] || exit "$rc"
-    date -Is >"$LAST_OK"
+    date -u +%Y-%m-%dT%H:%M:%SZ >"$LAST_OK"
     # With an object lock on the bucket (BACKUP_LOCK_DAYS): keep every snapshot younger than the lock (forget never
     # touches a locked one) and prune only whole unused packs, no repack. The backup counts as done even if cleaning
     # up fails.

@@ -11,6 +11,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT = fileURLToPath(new URL('./server/taskdesk-backup', import.meta.url));
+// macOS has BSD stat, without -c.
+const hasGnuStat = spawnSync('stat', ['-c', '%u', '/'], { stdio: 'ignore' }).status === 0;
 
 function runBackup({ secretsExists, customPaths, stateDirs = [] }) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'td-backup-test-'));
@@ -342,7 +344,7 @@ while time.time() < end:
   }
 }
 
-test('taskdesk-backup: Headscale\'s live database goes into the backup as a consistent dump', async () => {
+test('taskdesk-backup: Headscale\'s live database goes into the backup as a consistent dump', { skip: !hasGnuStat && 'no GNU stat' }, async () => {
   const r = await runNetworkBackup();
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.check, 'ok\n1');
